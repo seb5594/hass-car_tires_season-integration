@@ -1,7 +1,7 @@
 """The binary sensor that is on while the mounted tires do not fit the season."""
 from __future__ import annotations
 
-from typing import Any, Dict
+from typing import Any
 
 from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.config_entries import ConfigEntry
@@ -30,7 +30,7 @@ class TireChangeDueSensor(TireSeasonEntity, BinarySensorEntity):
         return self.manager.change_target is not None
 
     @property
-    def extra_state_attributes(self) -> Dict[str, Any]:
+    def extra_state_attributes(self) -> dict[str, Any]:
         target = self.manager.change_target
         return {
             "change_to": target.value if target else None,

@@ -1,7 +1,6 @@
 """The select that records which tires are on the car."""
 from __future__ import annotations
 
-from typing import Optional
 
 from homeassistant.components.select import SelectEntity
 from homeassistant.config_entries import ConfigEntry
@@ -27,7 +26,7 @@ class MountedTiresSelect(TireSeasonEntity, SelectEntity):
         super().__init__(manager, "mounted_tires")
 
     @property
-    def current_option(self) -> Optional[str]:
+    def current_option(self) -> str | None:
         return self.manager.mounted
 
     async def async_select_option(self, option: str) -> None:

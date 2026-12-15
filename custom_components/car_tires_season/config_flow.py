@@ -1,7 +1,7 @@
 """Config and options flow of Car Tires Season."""
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any
 
 import logging
 
@@ -32,10 +32,10 @@ from .rules_data import RULES
 
 CONF_NAME = "name"
 _LOGGER = logging.getLogger(__name__)
-FlowResult = Dict[str, Any]
+FlowResult = dict[str, Any]
 
 
-def _selector_or(config: Dict[str, Any], fallback: Any) -> Any:
+def _selector_or(config: dict[str, Any], fallback: Any) -> Any:
     """Use a UI selector when this Home Assistant knows it, otherwise a plain validator."""
     try:
         return selector.selector(config)
@@ -48,21 +48,21 @@ def _country_field() -> Any:
     return _selector_or({"country": {}}, vol.In(names))
 
 
-def _number_field(minimum: float, maximum: float, step: float, unit: Optional[str] = None) -> Any:
-    config: Dict[str, Any] = {"min": minimum, "max": maximum, "step": step, "mode": "box"}
+def _number_field(minimum: float, maximum: float, step: float, unit: str | None = None) -> Any:
+    config: dict[str, Any] = {"min": minimum, "max": maximum, "step": step, "mode": "box"}
     if unit:
         config["unit_of_measurement"] = unit
     return _selector_or({"number": config}, vol.All(vol.Coerce(float), vol.Range(minimum, maximum)))
 
 
-def _entity_field(domain: str, device_class: Optional[str] = None) -> Any:
-    config: Dict[str, Any] = {"domain": domain}
+def _entity_field(domain: str, device_class: str | None = None) -> Any:
+    config: dict[str, Any] = {"domain": domain}
     if device_class:
         config["device_class"] = device_class
     return _selector_or({"entity": config}, str)
 
 
-def _region_field(regions: Dict[str, Any]) -> Any:
+def _region_field(regions: dict[str, Any]) -> Any:
     options = [{"value": code, "label": _REGION_NAMES.get(code, code)} for code in regions]
     return _selector_or(
         {"select": {"options": options, "mode": "dropdown"}},
@@ -86,12 +86,12 @@ async def _default_name(hass: HomeAssistant) -> str:
     return str(messages.get("name", DEFAULT_NAME))
 
 
-def _default_weather_entity(hass: HomeAssistant) -> Optional[str]:
+def _default_weather_entity(hass: HomeAssistant) -> str | None:
     entities = hass.states.async_entity_ids("weather")
     return entities[0] if entities else None
 
 
-def _tuning_schema(values: Dict[str, Any]) -> Dict[Any, Any]:
+def _tuning_schema(values: dict[str, Any]) -> dict[Any, Any]:
     return {
         vol.Required(CONF_THRESHOLD, default=values.get(CONF_THRESHOLD, DEFAULT_THRESHOLD)): _number_field(
             -10, 20, 0.5, "°C"
@@ -103,7 +103,7 @@ def _tuning_schema(values: Dict[str, Any]) -> Dict[Any, Any]:
     }
 
 
-def _sources_schema(values: Dict[str, Any], default_weather: Optional[str] = None) -> Dict[Any, Any]:
+def _sources_schema(values: dict[str, Any], default_weather: str | None = None) -> dict[Any, Any]:
     return {
         _suggested(CONF_WEATHER_ENTITY, values.get(CONF_WEATHER_ENTITY, default_weather)): _entity_field("weather"),
         _suggested(CONF_TEMPERATURE_ENTITY, values.get(CONF_TEMPERATURE_ENTITY)): _entity_field(
@@ -112,7 +112,7 @@ def _sources_schema(values: Dict[str, Any], default_weather: Optional[str] = Non
     }
 
 
-def _clean(user_input: Dict[str, Any]) -> Dict[str, Any]:
+def _clean(user_input: dict[str, Any]) -> dict[str, Any]:
     """Store numbers as numbers and drop empty optional values."""
     cleaned = {key: value for key, value in user_input.items() if value not in (None, "")}
     if CONF_FORECAST_DAYS in cleaned:
@@ -128,10 +128,10 @@ class CarTiresSeasonConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     def __init__(self) -> None:
-        self._data: Dict[str, Any] = {}
+        self._data: dict[str, Any] = {}
         self._default_title = DEFAULT_NAME
 
-    async def async_step_user(self, user_input: Optional[Dict[str, Any]] = None) -> FlowResult:
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> FlowResult:
         """First step: name, country and the optional weather sources."""
         if user_input is not None:
             self._data = _clean(user_input)
@@ -175,7 +175,7 @@ class CarTiresSeasonConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._data = {CONF_COUNTRY: country, CONF_AUTO_WEATHER: True, CONF_AUTO_DISCOVERED: True}
         return self._create_entry()
 
-    async def async_step_import(self, import_data: Dict[str, Any]) -> FlowResult:
+    async def async_step_import(self, import_data: dict[str, Any]) -> FlowResult:
         """Create or refresh an entry from the YAML configuration."""
         data = _clean(import_data)
         given_name = data.pop(CONF_NAME, None)
@@ -194,7 +194,7 @@ class CarTiresSeasonConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return self.async_abort(reason="already_configured")
         return self.async_create_entry(title=name, data=data)
 
-    async def async_step_region(self, user_input: Optional[Dict[str, Any]] = None) -> FlowResult:
+    async def async_step_region(self, user_input: dict[str, Any] | None = None) -> FlowResult:
         """Optional step for countries whose rules differ by region."""
         regions = RULES[self._data[CONF_COUNTRY]].regions
         if user_input is not None:
@@ -220,7 +220,7 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
         # Kept under a private name: newer Home Assistant versions forbid setting `config_entry`.
         self._entry = entry
 
-    async def async_step_init(self, user_input: Optional[Dict[str, Any]] = None) -> FlowResult:
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> FlowResult:
         if user_input is not None:
             # Whatever the user picks (or clears) from now on replaces the automatic choice.
             options = {**_clean(user_input), CONF_AUTO_WEATHER: False}
@@ -231,7 +231,7 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
 
         values = {**self._entry.data, **self._entry.options}
         rule = RULES.get(str(values.get(CONF_COUNTRY, "")).upper())
-        schema: Dict[Any, Any] = {}
+        schema: dict[Any, Any] = {}
         if rule is not None and rule.regions:
             schema[_suggested(CONF_REGION, values.get(CONF_REGION))] = _region_field(rule.regions)
         schema.update(_sources_schema(values))

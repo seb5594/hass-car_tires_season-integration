@@ -7,7 +7,7 @@ any user action. The flow only accepts the announcement of its own instance.
 """
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
@@ -18,7 +18,7 @@ from .timezones import country_from_time_zone
 DECLINED_STORE_KEY = f"{DOMAIN}.discovery"
 
 
-def detect_country(hass: HomeAssistant) -> Optional[str]:
+def detect_country(hass: HomeAssistant) -> str | None:
     """The country of this installation: the configured one, else derived from the time zone."""
     configured = getattr(hass.config, "country", None)
     if configured:
@@ -26,7 +26,7 @@ def detect_country(hass: HomeAssistant) -> Optional[str]:
     return country_from_time_zone(hass.config.time_zone)
 
 
-def discovery_properties(discovery_info: Any) -> Dict[str, Any]:
+def discovery_properties(discovery_info: Any) -> dict[str, Any]:
     """The mDNS properties of a discovery payload (an object in newer, a dict in older versions)."""
     properties = getattr(discovery_info, "properties", None)
     if properties is None and isinstance(discovery_info, dict):

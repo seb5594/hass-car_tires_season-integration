@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Dict, Optional, Tuple
 
 from .calendar_utils import Window, fixed
 
@@ -40,9 +39,9 @@ class Rule:
     confidence: str = "none"
     # ISO date of the last review of the sources below.
     checked: str = ""
-    sources: Tuple[str, ...] = ()
+    sources: tuple[str, ...] = ()
     # Regional variants, selectable by the user (e.g. Canadian provinces).
-    regions: Dict[str, "Rule"] = field(default_factory=dict)
+    regions: dict[str, "Rule"] = field(default_factory=dict)
 
     @property
     def has_legal_period(self) -> bool:
@@ -52,7 +51,7 @@ class Rule:
     def is_researched(self) -> bool:
         return self.confidence != "none"
 
-    def for_region(self, region: Optional[str]) -> "Rule":
+    def for_region(self, region: str | None) -> "Rule":
         """Return the variant of a region, or this rule when the region is unknown."""
         return self.regions.get(region or "", self)
 

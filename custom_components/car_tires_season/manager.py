@@ -5,7 +5,8 @@ import asyncio
 import logging
 import time
 from datetime import timedelta
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any
+from collections.abc import Callable
 
 from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry
@@ -57,7 +58,7 @@ class TireSeasonManager:
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.hass = hass
         self.entry = entry
-        config: Dict[str, Any] = {**entry.data, **entry.options}
+        config: dict[str, Any] = {**entry.data, **entry.options}
         self.rule = rule_for(
             config[CONF_COUNTRY], config.get(CONF_REGION), hass.config.latitude < 0
         )
@@ -65,26 +66,26 @@ class TireSeasonManager:
             temperature_threshold=float(config.get(CONF_THRESHOLD, DEFAULT_THRESHOLD)),
             forecast_days=int(config.get(CONF_FORECAST_DAYS, DEFAULT_FORECAST_DAYS)),
         )
-        self.weather_entity: Optional[str] = config.get(CONF_WEATHER_ENTITY) or None
+        self.weather_entity: str | None = config.get(CONF_WEATHER_ENTITY) or None
         # Without an explicit choice the automatic setup uses whichever weather entity exists.
         self._auto_weather = bool(config.get(CONF_AUTO_WEATHER)) and self.weather_entity is None
-        self.temperature_entity: Optional[str] = config.get(CONF_TEMPERATURE_ENTITY) or None
+        self.temperature_entity: str | None = config.get(CONF_TEMPERATURE_ENTITY) or None
         self.notifications_enabled: bool = bool(config.get(CONF_NOTIFICATIONS, True))
 
-        self.recommendation: Optional[Recommendation] = None
-        self.mounted: Optional[str] = None
+        self.recommendation: Recommendation | None = None
+        self.mounted: str | None = None
 
         self._store: Store = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}")
         self._history = TemperatureHistory()
-        self._forecast: List[DayWeather] = []
-        self._forecast_fetched_at: Optional[float] = None
-        self._last_season: Optional[Season] = None
-        self._messages: Dict[str, Any] = {}
-        self._notified_for: Optional[Season] = None
-        self._listeners: List[Callable[[], None]] = []
-        self._unsubscribers: List[Callable[[], None]] = []
-        self._state_unsubscribe: Optional[Callable[[], None]] = None
-        self._started_unsubscribe: Optional[Callable[[], None]] = None
+        self._forecast: list[DayWeather] = []
+        self._forecast_fetched_at: float | None = None
+        self._last_season: Season | None = None
+        self._messages: dict[str, Any] = {}
+        self._notified_for: Season | None = None
+        self._listeners: list[Callable[[], None]] = []
+        self._unsubscribers: list[Callable[[], None]] = []
+        self._state_unsubscribe: Callable[[], None] | None = None
+        self._started_unsubscribe: Callable[[], None] | None = None
         self._lock = asyncio.Lock()
 
     # --- lifecycle ----------------------------------------------------------------
@@ -132,7 +133,7 @@ class TireSeasonManager:
     # --- public state -------------------------------------------------------------
 
     @property
-    def change_target(self) -> Optional[Season]:
+    def change_target(self) -> Season | None:
         """The tires to switch to, or None if the mounted ones already fit."""
         if self.recommendation is None or self.mounted in (None, ALL_SEASON):
             return None
@@ -221,7 +222,7 @@ class TireSeasonManager:
                 self.hass, watched, self._handle_state_change
             )
 
-    def _current_temperature(self) -> Optional[float]:
+    def _current_temperature(self) -> float | None:
         for entity in (self.temperature_entity, self.weather_entity):
             value = read_current_temperature(self.hass, entity)
             if value is not None:
@@ -233,7 +234,7 @@ class TireSeasonManager:
         if current is not None:
             self._history.add(today, current, is_snowing(self.hass, self.weather_entity))
 
-    def _build_outlook(self, today) -> Optional[Outlook]:
+    def _build_outlook(self, today) -> Outlook | None:
         current = self._current_temperature()
         snow_now = is_snowing(self.hass, self.weather_entity)
         if self._forecast:
@@ -271,7 +272,7 @@ class TireSeasonManager:
         for listener in list(self._listeners):
             listener()
 
-    def _data_to_store(self) -> Dict[str, Any]:
+    def _data_to_store(self) -> dict[str, Any]:
         return {
             "mounted": self.mounted,
             "last_season": self._last_season.value if self._last_season else None,

@@ -4,9 +4,8 @@ from __future__ import annotations
 import calendar
 from dataclasses import dataclass
 from datetime import date, timedelta
-from typing import Optional, Tuple
 
-DateSpan = Tuple[date, date]
+DateSpan = tuple[date, date]
 
 
 def easter_sunday(year: int) -> date:
@@ -27,7 +26,7 @@ class Anchor:
 
     month: int = 0
     day: int = 0
-    easter_offset: Optional[int] = None
+    easter_offset: int | None = None
 
     def resolve(self, year: int) -> date:
         """Return the concrete date in the given year (a too-large day is clamped, e.g. 29 Feb)."""

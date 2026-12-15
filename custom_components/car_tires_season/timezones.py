@@ -1,7 +1,6 @@
 """Time zone to country mapping, used when Home Assistant has no country configured."""
 from __future__ import annotations
 
-from typing import Optional
 
 # Main time zone of each researched country; used when Home Assistant has no country set.
 TIME_ZONE_COUNTRIES = {
@@ -22,6 +21,6 @@ TIME_ZONE_COUNTRIES = {
 }
 
 
-def country_from_time_zone(time_zone: Optional[str]) -> Optional[str]:
+def country_from_time_zone(time_zone: str | None) -> str | None:
     """The researched country that uses this IANA time zone, if there is one."""
     return TIME_ZONE_COUNTRIES.get(time_zone or "")

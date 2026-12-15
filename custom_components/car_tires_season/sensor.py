@@ -1,7 +1,7 @@
 """The sensor that tells which tires fit best today."""
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any
 
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.config_entries import ConfigEntry
@@ -33,7 +33,7 @@ class RecommendationSensor(TireSeasonEntity, SensorEntity):
             self._attr_options = [season.value for season in Season]
 
     @property
-    def native_value(self) -> Optional[str]:
+    def native_value(self) -> str | None:
         recommendation = self.manager.recommendation
         return recommendation.season.value if recommendation else None
 
@@ -43,7 +43,7 @@ class RecommendationSensor(TireSeasonEntity, SensorEntity):
         return ICONS[recommendation.season] if recommendation else ICONS[Season.SUMMER]
 
     @property
-    def extra_state_attributes(self) -> Dict[str, Any]:
+    def extra_state_attributes(self) -> dict[str, Any]:
         recommendation = self.manager.recommendation
         if recommendation is None:
             return {}

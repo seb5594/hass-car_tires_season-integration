@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import logging
 from datetime import date, datetime, timedelta
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
@@ -18,7 +18,7 @@ NO_VALUE = ("unknown", "unavailable", "none", "")
 FORECAST_TYPES = ("daily", "twice_daily", "hourly")
 
 
-def parse_float(value: Any) -> Optional[float]:
+def parse_float(value: Any) -> float | None:
     """Convert a state or attribute to a float, or None when it is no number."""
     try:
         return float(value)
@@ -26,7 +26,7 @@ def parse_float(value: Any) -> Optional[float]:
         return None
 
 
-def to_celsius(value: float, unit: Optional[str]) -> float:
+def to_celsius(value: float, unit: str | None) -> float:
     """Convert a temperature in the given unit to °C."""
     normalized = (unit or "").strip().upper().replace("°", "")
     if normalized == "F":
@@ -40,7 +40,7 @@ def _system_unit(hass: HomeAssistant) -> str:
     return str(getattr(hass.config.units, "temperature_unit", "°C"))
 
 
-def read_current_temperature(hass: HomeAssistant, entity_id: Optional[str]) -> Optional[float]:
+def read_current_temperature(hass: HomeAssistant, entity_id: str | None) -> float | None:
     """The current temperature in °C of a weather entity or a temperature sensor."""
     state = hass.states.get(entity_id) if entity_id else None
     if state is None or str(state.state).lower() in NO_VALUE:
@@ -54,13 +54,13 @@ def read_current_temperature(hass: HomeAssistant, entity_id: Optional[str]) -> O
     return None if value is None else to_celsius(value, unit)
 
 
-def is_snowing(hass: HomeAssistant, entity_id: Optional[str]) -> bool:
+def is_snowing(hass: HomeAssistant, entity_id: str | None) -> bool:
     """Does the weather entity report snow right now?"""
     state = hass.states.get(entity_id) if entity_id else None
     return state is not None and state.state in SNOW_CONDITIONS
 
 
-async def _async_forecast_items(hass: HomeAssistant, entity_id: str) -> Tuple[List[Dict[str, Any]], str]:
+async def _async_forecast_items(hass: HomeAssistant, entity_id: str) -> tuple[list[dict[str, Any]], str]:
     """The raw forecast list of a weather entity and the unit of its temperatures.
 
     Older Home Assistant versions keep the forecast in a state attribute, newer ones only
@@ -93,17 +93,17 @@ async def _async_forecast_items(hass: HomeAssistant, entity_id: str) -> Tuple[Li
     return [], unit
 
 
-def _as_local_date(value: Any) -> Optional[date]:
+def _as_local_date(value: Any) -> date | None:
     moment = value if isinstance(value, datetime) else dt_util.parse_datetime(str(value or ""))
     return None if moment is None else dt_util.as_local(moment).date()
 
 
 def aggregate_forecast(
-    items: List[Dict[str, Any]], unit: str, today: date, days: int
-) -> List[DayWeather]:
+    items: list[dict[str, Any]], unit: str, today: date, days: int
+) -> list[DayWeather]:
     """Fold daily, twice-daily or hourly forecast items into one entry per local day."""
     last_day = today + timedelta(days=days - 1)
-    per_day: Dict[date, DayWeather] = {}
+    per_day: dict[date, DayWeather] = {}
     for item in items:
         day = _as_local_date(item.get("datetime"))
         if day is None or not today <= day <= last_day:
@@ -128,7 +128,7 @@ def aggregate_forecast(
 
 async def async_daily_forecast(
     hass: HomeAssistant, entity_id: str, today: date, days: int
-) -> List[DayWeather]:
+) -> list[DayWeather]:
     """The forecast of the next `days` days (today included), one entry per day."""
     items, unit = await _async_forecast_items(hass, entity_id)
     return aggregate_forecast(items, unit, today, days)

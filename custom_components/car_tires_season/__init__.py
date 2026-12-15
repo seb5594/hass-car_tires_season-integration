@@ -1,7 +1,7 @@
 """Car Tires Season: tells when to switch between summer and winter tires."""
 from __future__ import annotations
 
-from typing import Any, Dict
+from typing import Any
 
 import voluptuous as vol
 from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntry
@@ -51,7 +51,7 @@ CONFIG_SCHEMA = vol.Schema(
 )
 
 
-async def async_setup(hass: HomeAssistant, config: Dict[str, Any]) -> bool:
+async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
     """Turn the optional YAML configuration into config entries."""
     for item in config.get(DOMAIN, []):
         hass.async_create_task(

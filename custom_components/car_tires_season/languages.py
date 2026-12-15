@@ -5,9 +5,8 @@ checked (see rules_data.py); the repository tests enforce this table.
 """
 from __future__ import annotations
 
-from typing import Dict, Tuple
 
-LANGUAGE_COUNTRIES: Dict[str, Tuple[str, ...]] = {
+LANGUAGE_COUNTRIES: dict[str, tuple[str, ...]] = {
     "bg": ("BG",),
     "cs": ("CZ",),
     "da": ("DK",),

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from enum import Enum
 from statistics import mean
-from typing import Dict, Iterable, List, Optional, Tuple
+from collections.abc import Iterable
 
 from .rules import Obligation, Rule
 
@@ -66,17 +66,17 @@ class DayWeather:
 class Outlook:
     """The weather the decision is based on: a forecast or the recent past."""
 
-    days: Tuple[DayWeather, ...]
+    days: tuple[DayWeather, ...]
     source: str  # "forecast" or "history"
     snow_now: bool = False
-    current_temperature: Optional[float] = None
+    current_temperature: float | None = None
 
     @property
-    def average(self) -> Optional[float]:
+    def average(self) -> float | None:
         return mean(day.mean for day in self.days) if self.days else None
 
     @property
-    def minimum(self) -> Optional[float]:
+    def minimum(self) -> float | None:
         return min(day.minimum for day in self.days) if self.days else None
 
     @property
@@ -102,12 +102,12 @@ class Recommendation:
     window_start: date
     window_end: date
     in_window: bool
-    average_temperature: Optional[float] = None
-    minimum_temperature: Optional[float] = None
+    average_temperature: float | None = None
+    minimum_temperature: float | None = None
     data_source: str = "calendar"
 
 
-def _weather_decision(outlook: Outlook, was_winter: bool, settings: Settings) -> Tuple[Season, Reason]:
+def _weather_decision(outlook: Outlook, was_winter: bool, settings: Settings) -> tuple[Season, Reason]:
     """Judge by the weather, with a hysteresis so the result does not flip back and forth."""
     if outlook.snow:
         return Season.WINTER, Reason.SNOW_EXPECTED
@@ -135,8 +135,8 @@ def _legal_status(rule: Rule, in_window: bool, winter_conditions: bool) -> Legal
 def recommend(
     rule: Rule,
     today: date,
-    outlook: Optional[Outlook],
-    previous: Optional[Season],
+    outlook: Outlook | None,
+    previous: Season | None,
     settings: Settings,
 ) -> Recommendation:
     """Decide which tires fit today.
@@ -177,7 +177,7 @@ def recommend(
     return Recommendation(season=Season.SUMMER, reason=Reason.OUTSIDE_SEASON, **base)
 
 
-def _rounded(value: Optional[float]) -> Optional[float]:
+def _rounded(value: float | None) -> float | None:
     return None if value is None else round(value, 1)
 
 
@@ -196,7 +196,7 @@ class TemperatureHistory:
 
     def __init__(self, keep_days: int = 14) -> None:
         self._keep_days = keep_days
-        self._days: Dict[date, _DayStats] = {}
+        self._days: dict[date, _DayStats] = {}
 
     def add(self, day: date, temperature: float, snow: bool = False) -> None:
         """Record one reading."""
@@ -210,7 +210,7 @@ class TemperatureHistory:
         for old in [d for d in self._days if d < day - timedelta(days=self._keep_days)]:
             del self._days[old]
 
-    def recent(self, today: date, days: int) -> List[DayWeather]:
+    def recent(self, today: date, days: int) -> list[DayWeather]:
         """The last `days` days up to and including today."""
         first = today - timedelta(days=days - 1)
         return [
@@ -219,14 +219,14 @@ class TemperatureHistory:
             if first <= day <= today
         ]
 
-    def as_dict(self) -> Dict[str, List[object]]:
+    def as_dict(self) -> dict[str, list[object]]:
         return {
             day.isoformat(): [stats.minimum, stats.maximum, stats.snow]
             for day, stats in self._days.items()
         }
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Iterable[object]]) -> "TemperatureHistory":
+    def from_dict(cls, data: dict[str, Iterable[object]]) -> "TemperatureHistory":
         history = cls()
         for key, values in (data or {}).items():
             try:

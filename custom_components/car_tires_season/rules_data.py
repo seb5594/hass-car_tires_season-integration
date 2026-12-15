@@ -10,7 +10,7 @@ differences between them, "low" = only weak sources were found.
 """
 from __future__ import annotations
 
-from typing import Dict, Optional, Tuple, Union
+from typing import Union
 
 from .calendar_utils import Anchor, Window, easter, fixed
 from .rules import NORTHERN_DEFAULT_WINDOW, Obligation, Rule, generic_rule
@@ -26,7 +26,7 @@ PIRELLI = (
     "winter-safety-changing-winter-tyres-what-the-law-states-country-by-country-52968/"
 )
 
-DayMonth = Tuple[int, int]
+DayMonth = tuple[int, int]
 Edge = Union[DayMonth, Anchor]
 
 
@@ -37,11 +37,11 @@ def _anchor(edge: Edge) -> Anchor:
 def _rule(
     country: str,
     obligation: Obligation,
-    start: Optional[Edge],
-    end: Optional[Edge],
+    start: Edge | None,
+    end: Edge | None,
     confidence: str,
     *sources: str,
-    regions: Optional[Dict[str, Rule]] = None,
+    regions: dict[str, Rule] | None = None,
 ) -> Rule:
     """Build a rule; `start`/`end` of None mean the generic default window."""
     window = NORTHERN_DEFAULT_WINDOW if start is None else Window(_anchor(start), _anchor(end))
@@ -76,7 +76,7 @@ _CANADA_PROVINCES = {
     ),
 }
 
-RULES: Dict[str, Rule] = {
+RULES: dict[str, Rule] = {
     rule.country: rule
     for rule in (
         # --- Europe ---------------------------------------------------------------
@@ -175,7 +175,7 @@ RULES: Dict[str, Rule] = {
 }
 
 
-def rule_for(country: str, region: Optional[str], southern_hemisphere: bool) -> Rule:
+def rule_for(country: str, region: str | None, southern_hemisphere: bool) -> Rule:
     """Return the rule for a country (and region), or a generic one when none was researched."""
     rule = RULES.get(country.upper())
     if rule is None:

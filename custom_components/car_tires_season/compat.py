@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, Optional
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import __version__ as HA_VERSION
@@ -19,9 +19,9 @@ def _version_tuple(version: str) -> tuple:
 SUPPORTS_ENTITY_TRANSLATIONS = _version_tuple(HA_VERSION) >= (2023, 7)
 
 
-def device_info(entry_id: str, name: str) -> Dict[str, Any]:
+def device_info(entry_id: str, name: str) -> dict[str, Any]:
     """Describe the one service device of an entry."""
-    info: Dict[str, Any] = {"identifiers": {(DOMAIN, entry_id)}, "name": name}
+    info: dict[str, Any] = {"identifiers": {(DOMAIN, entry_id)}, "name": name}
     try:
         from homeassistant.helpers.device_registry import DeviceEntryType
 
@@ -39,7 +39,7 @@ async def async_forward_setups(hass: HomeAssistant, entry: ConfigEntry, platform
         hass.config_entries.async_setup_platforms(entry, platforms)
 
 
-def sensor_device_class_enum() -> Optional[Any]:
+def sensor_device_class_enum() -> Any | None:
     """The `enum` sensor device class, or None on Home Assistant releases without it."""
     try:
         from homeassistant.components.sensor import SensorDeviceClass

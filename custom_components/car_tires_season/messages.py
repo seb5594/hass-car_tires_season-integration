@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Dict, List
 
 from .engine import Reason, Season
 
@@ -13,7 +12,7 @@ FALLBACK_LANGUAGE = "en"
 ALIASES = {"no": "nb", "nn": "nb", "zh-cn": "zh-hans", "zh-tw": "zh-hant", "zh-hk": "zh-hant"}
 
 
-def language_candidates(language: str) -> List[str]:
+def language_candidates(language: str) -> list[str]:
     """The files to try for a language, most specific first (pt-BR, then pt)."""
     code = ALIASES.get(language.lower(), language)
     candidates = [code]
@@ -22,7 +21,7 @@ def language_candidates(language: str) -> List[str]:
     return candidates
 
 
-def load_messages(language: str) -> Dict[str, object]:
+def load_messages(language: str) -> dict[str, object]:
     """Read the notification texts (blocking; call it from an executor).
 
     Missing keys fall back to English, so a partly translated file never breaks a notification.
@@ -38,7 +37,7 @@ def load_messages(language: str) -> Dict[str, object]:
     return messages
 
 
-def _merge(base: Dict[str, object], override: Dict[str, object]) -> Dict[str, object]:
+def _merge(base: dict[str, object], override: dict[str, object]) -> dict[str, object]:
     merged = dict(base)
     for key, value in override.items():
         if isinstance(value, dict) and isinstance(base.get(key), dict):
@@ -48,7 +47,7 @@ def _merge(base: Dict[str, object], override: Dict[str, object]) -> Dict[str, ob
     return merged
 
 
-def build_notification(messages: Dict[str, object], target: Season, reason: Reason) -> Dict[str, str]:
+def build_notification(messages: dict[str, object], target: Season, reason: Reason) -> dict[str, str]:
     """Title and body for the request to change to the `target` tires."""
     action = messages["to_winter" if target is Season.WINTER else "to_summer"]
     reasons = messages["reasons"]
